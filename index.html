@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiki & Oreo Waffles 🧇</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-color: #fdf2f8; 
+            color: #4a4a4a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            overflow: hidden;
+            user-select: none;
+            position: relative;
+        }
+
+        .container {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 350px;
+            width: 90%;
+            position: relative;
+            z-index: 10; /* Keeps the text above the falling waffles */
+        }
+
+        h1, h2 {
+            color: #3b2f2f;
+            margin-bottom: 10px;
+        }
+
+        h1 { font-size: 1.8rem; }
+        h2 { font-size: 1.5rem; }
+
+        p {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            color: #6b5b5b;
+            line-height: 1.5;
+        }
+
+        .btn {
+            background-color: #3b2f2f;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(59, 47, 47, 0.3);
+            transition: all 0.2s ease;
+            font-family: inherit;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(59, 47, 47, 0.4); }
+        .btn:active { transform: translateY(1px); }
+        .btn:disabled { background-color: #ccc; cursor: not-allowed; box-shadow: none; transform: none; }
+
+        .btn-love { background-color: #ff4d6d; box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3); }
+        .btn-love:hover { box-shadow: 0 6px 20px rgba(255, 77, 109, 0.4); }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .active { display: block; }
+
+        /* Emoji Interactables */
+        .emoji-btn {
+            font-size: 3.5rem;
+            margin: 10px;
+            display: inline-block;
+            cursor: pointer;
+            transition: transform 0.2s;
+            filter: grayscale(100%);
+            opacity: 0.5;
+        }
+        
+        .emoji-btn.awake {
+            filter: grayscale(0%);
+            opacity: 1;
+            animation: bounce 0.5s ease;
+        }
+
+        .oreo-emoji {
+            font-size: 4.5rem;
+            margin: 15px 0;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        /* Progress Bars */
+        .progress-container {
+            width: 100%;
+            background-color: #f0f0f0;
+            border-radius: 20px;
+            height: 20px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #ff4d6d;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* Falling Waffles CSS */
+        .waffle-flake {
+            position: absolute;
+            top: -10%;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear forwards;
+            z-index: 1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes fall {
+            to { 
+                transform: translateY(110vh) rotate(360deg); 
+            }
+        }
+
+        .blush-text {
+            color: #ff4d6d;
+            font-weight: 900;
+            font-size: 1.3rem;
+            animation: pulse 2s infinite;
+        }
+
+        .waffle-stack {
+            font-size: 3.5rem;
+            margin: 10px 0;
+            letter-spacing: -10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="screen1" class="screen active">
+            <h1>💘Hey Loveeee💘</h1>
+            <p>💘I was thinking we should make our special Kiki & Oreo waffles today Ready for a mini cooking date?😘💘</p>
+            <button class="btn" onclick="nextScreen(1)">Put on Apron 👩‍🍳</button>
+        </div>
+
+        <div id="screen2" class="screen">
+            <h2>Step 1: The Assistants</h2>
+            <p>We can't do this alone. Tap Kiki and Oreo to wake them up so they can help!</p>
+            <div>
+                <div class="emoji-btn" id="cat1" onclick="wakeCat(1)">🐈</div>
+                <div class="emoji-btn" id="cat2" onclick="wakeCat(2)">🐈‍⬛</div>
+            </div>
+            <button class="btn" id="btn-cats" disabled onclick="nextScreen(2)">They're ready!</button>
+        </div>
+
+        <div id="screen3" class="screen">
+            <h2>Step 2: The Crunch</h2>
+            <p>Time to crush the Oreos! Tap the cookie 10 times really fast.</p>
+            <div class="oreo-emoji" id="oreo" onclick="crushOreo()">🍪</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="crush-bar"></div>
+            </div>
+        </div>
+
+        <div id="screen4" class="screen">
+            <h2>Step 3: Into the Iron</h2>
+            <p>Press and hold the button below to cook the waffle. Don't let go until it's perfectly golden!</p>
+            <button class="btn btn-love" id="cook-btn" 
+                onmousedown="startCooking()" onmouseup="stopCooking()" onmouseleave="stopCooking()"
+                ontouchstart="startCooking()" ontouchend="stopCooking()">
+                Hold to Cook 🔥
+            </button>
+            <div class="progress-container">
+                <div class="progress-bar" id="cook-bar" style="background-color: #fca311;"></div>
+            </div>
+        </div>
+
+        <div id="screen5" class="screen">
+            <h2>Boxing it up... 📦</h2>
+            <p>Initiating high-speed virtual delivery directly from my heart to you💘</p>
+            <div class="progress-container">
+                <div class="progress-bar" id="delivery-bar" style="background-color: #4cc9f0; transition: width 0.5s ease;"></div>
+            </div>
+            <p id="delivery-status" style="font-size: 0.9rem; color: #888;">Calculating distance...</p>
+        </div>
+
+        <div id="screen6" class="screen">
+            <h1>Delivery Complete! ✨</h1>
+            <div class="waffle-stack">🧇🧇🧇</div>
+            <p>I know I can't hand these to you in person right now, but I wanted to make you smile my lovee💘</p>
+            <p class="blush-text">Because honestly, no waffle could ever be as sweet as you myy sweet princessss💘</p>
+            <p style="margin-top: 20px; font-weight: bold; color: #3b2f2f;">💝LOVEEEE YOUUUU ANSHUUUU💝(I'm really sorry my queen merii babbuu kaash tmhe abhi saamne aakey hug deke woh comfort deta aur apni haatho se waffles khilata🥺)</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Navigation
+        function nextScreen(current) {
+            document.getElementById(`screen${current}`).classList.remove('active');
+            document.getElementById(`screen${current + 1}`).classList.add('active');
+        }
+
+        // Screen 2: Wake Cats
+        let catsAwake = 0;
+        function wakeCat(id) {
+            const cat = document.getElementById(`cat${id}`);
+            if (!cat.classList.contains('awake')) {
+                cat.classList.add('awake');
+                catsAwake++;
+                if (catsAwake === 2) {
+                    document.getElementById('btn-cats').disabled = false;
+                    document.getElementById('btn-cats').innerText = "Let's Mix! 🥣";
+                }
+            }
+        }
+
+        // Screen 3: Crush Oreos
+        let taps = 0;
+        const maxTaps = 10;
+        function crushOreo() {
+            if (taps >= maxTaps) return;
+            
+            taps++;
+            const oreo = document.getElementById('oreo');
+            const bar = document.getElementById('crush-bar');
+            
+            oreo.style.transform = `rotate(${Math.random() * 40 - 20}deg) scale(${1 - (taps * 0.03)})`;
+            bar.style.width = `${(taps / maxTaps) * 100}%`;
+            
+            setTimeout(() => {
+                oreo.style.transform = `rotate(0deg) scale(${1 - (taps * 0.03)})`;
+            }, 100);
+
+            if (taps === maxTaps) {
+                oreo.innerText = "🤎"; 
+                setTimeout(() => { nextScreen(3); }, 800);
+            }
+        }
+
+        // Screen 4: Cooking
+        let cookProgress = 0;
+        let cookInterval;
+        function startCooking() {
+            const bar = document.getElementById('cook-bar');
+            const btn = document.getElementById('cook-btn');
+            btn.innerText = "Cooking... 🧇";
+            btn.style.transform = "scale(0.95)";
+            
+            cookInterval = setInterval(() => {
+                cookProgress += 2;
+                bar.style.width = `${cookProgress}%`;
+                
+                if (cookProgress >= 100) {
+                    clearInterval(cookInterval);
+                    btn.innerText = "Perfect! ✨";
+                    btn.disabled = true;
+                    setTimeout(() => { 
+                        nextScreen(4); 
+                        startDelivery();
+                    }, 1000);
+                }
+            }, 50);
+        }
+
+        function stopCooking() {
+            clearInterval(cookInterval);
+            if (cookProgress < 100) {
+                document.getElementById('cook-btn').innerText = "Hold to Cook 🔥";
+                document.getElementById('cook-btn').style.transform = "scale(1)";
+            }
+        }
+
+        // Screen 5: Delivery & Waffle Rain
+        function startDelivery() {
+            const bar = document.getElementById('delivery-bar');
+            const status = document.getElementById('delivery-status');
+            let progress = 0;
+
+            const statuses = [
+                "Adding extra syrup...",
+                "Bypassing traffic...",
+                "Almost there...",
+                "Arrived at your screen!"
+            ];
+
+            const deliveryInterval = setInterval(() => {
+                progress += 25;
+                bar.style.width = `${progress}%`;
+                status.innerText = statuses[(progress / 25) - 1];
+
+                if (progress >= 100) {
+                    clearInterval(deliveryInterval);
+                    setTimeout(() => { 
+                        nextScreen(5); 
+                        makeItRainWaffles();
+                    }, 1500);
+                }
+            }, 1200);
+        }
+
+        // Waffle Rain Generator
+        function makeItRainWaffles() {
+            // Generates 40 falling waffles in the background
+            for(let i = 0; i < 40; i++) {
+                let waffle = document.createElement('div');
+                waffle.innerText = '🧇';
+                waffle.classList.add('waffle-flake');
+                
+                // Randomize starting position, falling speed, delay, and size
+                waffle.style.left = Math.random() * 100 + 'vw';
+                waffle.style.animationDuration = Math.random() * 3 + 2 + 's';
+                waffle.style.animationDelay = Math.random() * 0.5 + 's';
+                waffle.style.fontSize = Math.random() * 1.5 + 1.5 + 'rem';
+                
+                document.body.appendChild(waffle);
+            }
+        }
+    </script>
+</body>
+</html>
